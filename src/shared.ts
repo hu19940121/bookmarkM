@@ -1,7 +1,11 @@
-export type Settings = {
-  endpoint: string
-  key: string
-  model: string
+export const deepSeekOrigin = 'https://api.deepseek.com'
+export const model = 'deepseek-flash'
+
+export async function readDeepSeekKey(): Promise<string | undefined> {
+  const { settings } = await chrome.storage.local.get('settings') as {
+    settings?: { endpoint: string; key: string }
+  }
+  if (settings && new URL(settings.endpoint).origin === deepSeekOrigin) return settings.key
 }
 
 export type Bookmark = {

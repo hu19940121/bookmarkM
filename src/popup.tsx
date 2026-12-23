@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Brand, useBookmarks } from './ui'
-import { searchWithAI } from './ai'
+import { searchWithAI, type SearchResult } from './ai'
 import type { Bookmark } from './shared'
 
 function search(items: Bookmark[], query: string) {
@@ -31,11 +31,12 @@ function Popup() {
   const items = useBookmarks()
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(40)
-  const [matches, setMatches] = useState<Bookmark[]>()
+  const [matches, setMatches] = useState<SearchResult>()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const local = useMemo(() => items && query.trim() ? search(items, query) : items, [items, query])
-  const results = matches ?? local
+  const results = matches?.items ?? local
+  const usage = matches?.usage
 
   async function runSearch() {
     setLoading(true)
@@ -73,6 +74,9 @@ function Popup() {
         {matches ? 'AI 搜索结果' : query.trim() ? '本地匹配' : '最近收藏'} · {results?.length ?? 0}
         {matches && <button className="link" onClick={() => setMatches(undefined)}>返回本地结果</button>}
       </div>
+      {usage && <div className="caption">
+        输入 Token · 缓存命中 {usage.prompt_cache_hit_tokens} · 未命中 {usage.prompt_cache_miss_tokens}
+      </div>}
       <main key={query}>
         {error && <p role="alert">{error}</p>}
         {!results ? <p>正在读取收藏…</p> : !results.length ?
@@ -90,7 +94,7 @@ function Popup() {
         {results && results.length > limit && <button className="link more" onClick={() => setLimit(limit + 40)}>显示更多</button>}
       </main>
     </>}
-    <footer>仅点击「AI 搜索」时发送搜索内容及全部网页收藏的标题、网址（去除参数和片段）和文件夹路径。</footer>
+    <footer>仅点击「AI 搜索」时向 DeepSeek 发送搜索内容及全部网页收藏的标题、网址（去除参数和片段）和文件夹路径。</footer>
   </>
 }
 
