@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { FolderPicker } from './FolderPicker'
 import { Brand, useBookmarks } from './ui'
 import { searchWithAI, type SearchResult } from './ai'
 import type { Bookmark } from './shared'
@@ -29,6 +30,7 @@ function SearchLoading() {
 
 function Popup() {
   const items = useBookmarks()
+  const [picking, setPicking] = useState(false)
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(40)
   const [matches, setMatches] = useState<SearchResult>()
@@ -53,8 +55,19 @@ function Popup() {
   }
 
   const settings = () => chrome.runtime.openOptionsPage()
+  if (picking) return <FolderPicker onBack={() => {
+    setPicking(false)
+    setMatches(undefined)
+  }}/>
+
   return <>
-    <header><Brand/><button className="link" onClick={settings}>AI 设置</button></header>
+    <header>
+      <Brand/>
+      <div>
+        <button className="link" disabled={loading} onClick={() => setPicking(true)}>✦ 推荐分类</button>
+        <button className="link" onClick={settings}>AI 设置</button>
+      </div>
+    </header>
     <div className="search">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
@@ -94,8 +107,8 @@ function Popup() {
         {results && results.length > limit && <button className="link more" onClick={() => setLimit(limit + 40)}>显示更多</button>}
       </main>
     </>}
-    <footer>仅点击「AI 搜索」时向 DeepSeek 发送搜索内容及全部网页收藏的标题、网址（去除参数和片段）和文件夹路径。</footer>
+    <footer>AI 搜索会发送查询和全部网页收藏。推荐分类仅发送当前页标题、网址和文件夹路径给 DeepSeek。网址均去除查询参数和片段。</footer>
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<Popup/>)
+createRoot(document.getElementById('root')!).render(location.hash ? <FolderPicker onBack={() => window.close()}/> : <Popup/>)

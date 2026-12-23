@@ -16,7 +16,7 @@ export type Bookmark = {
   date: number
 }
 
-function isWebsite(url?: string): url is string {
+export function isWebsite(url?: string): url is string {
   return !!url && /^https?:\/\//i.test(url)
 }
 

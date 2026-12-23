@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 108" fill="none">
+  <defs>
+    <linearGradient id="ribbon" x2=".9" y2="1">
+      <stop stop-color="#27b797"/><stop offset="1" stop-color="#075848"/>
+    </linearGradient>
+  </defs>
+  <path d="M2 78C18 30 68 90 39 94C9 98 28 23 106 36S179 77 187 26" stroke="#80bdb0" stroke-dasharray="3 5" stroke-linecap="round"/>
+  <g stroke-linejoin="round">
+    <path d="M63 40Q63 33 70 33H100Q107 33 107 40V94L85 80L63 94Z" transform="rotate(-21 85 64)" fill="#c5eddf" stroke="#92d7c3"/>
+    <path d="M94 26Q94 19 101 19H136Q143 19 143 26V89L119 73L94 89Z" transform="rotate(14 119 54)" fill="url(#ribbon)" stroke="#fff" stroke-width="3"/>
+  </g>
+  <path d="M122 31Q121 44 133 48Q120 47 116 59Q117 46 105 42Q118 43 122 31Z" fill="white"/>
+  <path d="M70 5Q71 15 81 16Q71 17 70 27Q69 17 59 16Q69 15 70 5Z" fill="#29a887"/>
+  <path d="M163 67Q164 76 173 77Q164 78 163 87Q162 78 153 77Q162 76 163 67Z" fill="#e9af48"/>
+</svg>

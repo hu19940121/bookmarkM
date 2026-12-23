@@ -1,0 +1,118 @@
+.options {
+  --line: #e3eae7;
+  --muted: #60736e;
+  --green: #106b56;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 65% 0%, #e5f4ed, transparent 56%), #f5f8f7;
+  color: #18332c;
+}
+.topbar { background: #ffffffde; border-bottom: 1px solid var(--line) }
+.topbar > div, .options main { width: min(690px, 92%); margin: auto }
+.topbar > div, .setting-row, .state, .actions, .options button, .options summary {
+  display: flex;
+  align-items: center;
+}
+.topbar > div { height: 68px; gap: 10px; color: var(--muted); font-size: 13px }
+.topbar span:last-child { margin-left: auto }
+.options main { padding-bottom: 40px }
+.intro {
+  padding: 40px 165px 28px 2px;
+  background: url('/icons/settings.svg') right center / 155px auto no-repeat;
+}
+.options h1 { font-size: 29px; letter-spacing: -.6px; margin: 0 0 6px }
+.options h2 { font-size: 16px; margin: 0 0 3px }
+.options p { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 0 }
+.options form {
+  background: white;
+  border: 1px solid #dce7e1;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px #103f3009, 0 2px 5px #103f3004;
+  overflow: hidden;
+}
+.options section, .options details, .actions { padding: 25px 30px }
+.options form > * + * { border-top: 1px solid var(--line) }
+.setting-row { gap: 14px }
+.symbol {
+  display: grid;
+  place-items: center;
+  background: #e4f6ee;
+  color: var(--green);
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.folder-icon { background: #edf1ff; color: #5667b8 }
+.options code { font: 12px ui-monospace, monospace }
+.state {
+  margin-left: auto;
+  background: #f1f4f3;
+  color: var(--muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  gap: 6px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.state::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50% }
+.configured { color: #107457; background: #e7f7ef }
+.options section > label { display: block; margin: 21px 0 7px; font-size: 13px; font-weight: 600 }
+.secret { position: relative }
+.secret input {
+  width: 100%;
+  padding: 12px 48px 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cfddd8;
+  background: #fbfdfc;
+  font: 14px/20px ui-monospace, monospace;
+}
+.secret input:focus { outline: none; border-color: #348270; box-shadow: 0 0 0 3px #eaf5ef }
+.secret button { position: absolute; right: 5px; top: 5px; padding: 8px; background: transparent; color: var(--muted) }
+.secret button:hover { background: #eaf5ef }
+.options .hint { font-size: 12px; margin-top: 8px }
+.options label, .options summary, #automatic { cursor: pointer }
+#automatic {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 16px;
+  background: #becac6;
+  margin: 0 0 0 auto;
+  padding: 3px;
+  transition: background .18s;
+}
+#automatic::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #112e2830;
+  transition: transform .18s;
+}
+#automatic:checked { background: var(--green) }
+#automatic:checked::before { transform: translateX(18px) }
+.options .notice { margin: 14px 0 0 56px; background: #f2f8f5; padding: 10px 14px; border-radius: 9px; color: #396555 }
+.options details { padding-block: 18px }
+.options summary { gap: 10px; color: #48635a; font-weight: 500; list-style: none }
+.options summary::-webkit-details-marker { display: none }
+.options summary svg:last-child { margin-left: auto }
+.options details[open] summary svg:last-child { transform: rotate(180deg) }
+.options details p { margin: 10px 0 0 29px }
+.options details strong { color: #244c3f; margin-right: 8px }
+.actions { gap: 14px; background: #fafcfb; padding-block: 18px; flex-wrap: wrap }
+.actions .remove { background: transparent; color: #995149; font-size: 13px; padding: 6px 0; font-weight: 500 }
+.actions .remove:hover { text-decoration: underline }
+.actions [role=status] { margin-left: auto; font-size: 13px; color: var(--green) }
+.actions [type=submit] { gap: 7px; padding: 10px 19px; box-shadow: 0 2px 5px #103f301c }
+@media (max-width: 560px) {
+  .intro { padding: 24px 0; background: none }
+  .options section, .options details, .actions { padding: 18px }
+  .setting-row { gap: 9px }
+  .symbol { display: none }
+  .options .notice { margin-left: 0 }
+  .actions [role=status]:not(:empty) { order: 1; width: 100% }
+  .actions [type=submit] { margin-left: auto }
+}
