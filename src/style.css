@@ -36,3 +36,42 @@ label input { display: block; margin-top: 6px; font-weight: 400 }
 input { accent-color: #146956 }
 section p, section span { font-size: 13px; overflow-wrap: anywhere }
 [role=alert] { color: #af3b2a }
+
+.search-loading {
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  padding: 54px 0 42px;
+  background: radial-gradient(ellipse closest-side at 50% 40%, #e3f8ef, transparent);
+  color: #146956;
+  font-weight: 500;
+}
+.card-stack { display: grid; isolation: isolate }
+.card-stack img, .card-stack::before, .card-stack::after {
+  grid-area: 1 / 1;
+  border-radius: 25%;
+  box-shadow: 0 7px 16px #0859471c;
+}
+.card-stack::before, .card-stack::after {
+  content: "";
+  z-index: -1;
+  background: #91e4c4;
+  border: 1px solid #ffffffa6;
+  transform-origin: 50% 90%;
+  transform: rotate(var(--angle));
+  animation: fan 1.8s ease-in-out infinite;
+}
+.card-stack::before { --angle: -30deg }
+.card-stack::after { --angle: 30deg; background: #50b9a0 }
+.card-stack img { animation: lift 1.8s ease-in-out infinite }
+@keyframes fan {
+  0%, 100% { transform: rotate(0deg) scale(.94) }
+  45%, 55% { transform: rotate(var(--angle)) }
+}
+@keyframes lift {
+  0%, 100% { transform: translateY(0) }
+  45%, 55% { transform: translateY(-8px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-stack img, .card-stack::before, .card-stack::after { animation: none }
+}

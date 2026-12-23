@@ -18,6 +18,15 @@ function search(items: Bookmark[], query: string) {
   }).filter(row => row.score).sort((a, b) => b.score - a.score).map(row => row.item)
 }
 
+function SearchLoading() {
+  return <div className="search-loading" role="status">
+    <div className="card-stack" aria-hidden="true">
+      <img src="/icons/mark.svg" width="52" height="52" alt=""/>
+    </div>
+    正在查找相关收藏
+  </div>
+}
+
 function Popup() {
   const items = useBookmarks()
   const [query, setQuery] = useState('')
@@ -59,26 +68,28 @@ function Popup() {
         {loading ? '搜索中…' : 'AI 搜索'}
       </button>
     </div>
-    <div className="caption">
-      {matches ? 'AI 搜索结果' : query.trim() ? '本地匹配' : '最近收藏'} · {results?.length ?? 0}
-      {matches && <button className="link" onClick={() => setMatches(undefined)}>返回本地结果</button>}
-    </div>
-    <main key={query}>
-      {error && <p role="alert">{error}</p>}
-      {loading ? <p role="status">正在从收藏中查找相关网站…</p> : !results ? <p>正在读取收藏…</p> : !results.length ?
-        <p>{items?.length ? '没有匹配的收藏，换个说法试试。' : '暂无网页收藏。'}</p> :
-        results.slice(0, limit).map(item => {
-          const host = new URL(item.url).hostname.replace(/^www\./, '')
-          return <a key={item.id} href={item.url} target="_blank" rel="noreferrer" title={item.url}>
-            <span className="letter">{host[0]?.toUpperCase()}</span>
-            <div className="detail">
-              <b>{item.title || host}</b>
-              <small>{host} · {item.folder}</small>
-            </div>
-          </a>
-        })}
-      {results && results.length > limit && <button className="link more" onClick={() => setLimit(limit + 40)}>显示更多</button>}
-    </main>
+    {loading ? <SearchLoading/> : <>
+      <div className="caption">
+        {matches ? 'AI 搜索结果' : query.trim() ? '本地匹配' : '最近收藏'} · {results?.length ?? 0}
+        {matches && <button className="link" onClick={() => setMatches(undefined)}>返回本地结果</button>}
+      </div>
+      <main key={query}>
+        {error && <p role="alert">{error}</p>}
+        {!results ? <p>正在读取收藏…</p> : !results.length ?
+          <p>{items?.length ? '没有匹配的收藏，换个说法试试。' : '暂无网页收藏。'}</p> :
+          results.slice(0, limit).map(item => {
+            const host = new URL(item.url).hostname.replace(/^www\./, '')
+            return <a key={item.id} href={item.url} target="_blank" rel="noreferrer" title={item.url}>
+              <span className="letter">{host[0]?.toUpperCase()}</span>
+              <div className="detail">
+                <b>{item.title || host}</b>
+                <small>{host} · {item.folder}</small>
+              </div>
+            </a>
+          })}
+        {results && results.length > limit && <button className="link more" onClick={() => setLimit(limit + 40)}>显示更多</button>}
+      </main>
+    </>}
     <footer>仅点击「AI 搜索」时发送搜索内容及全部网页收藏的标题、网址（去除参数和片段）和文件夹路径。</footer>
   </>
 }
