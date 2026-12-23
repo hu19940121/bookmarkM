@@ -35,18 +35,12 @@ async function requestIds(prompt: string, data: object) {
   const key = await readDeepSeekKey()
   if (!key) throw new Error('请先在「AI 设置」中保存 DeepSeek 官方 API Key。')
 
-  const response = await fetch(deepSeekOrigin + '/chat/completions', {
-    method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(30000),
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model,
-      thinking: { type: 'disabled' },
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: prompt },
-        { role: 'user', content: JSON.stringify(data) }
-      ]
-    })
+  const response = await chat(key, {
+    response_format: { type: 'json_object' },
+    messages: [
+      { role: 'system', content: prompt },
+      { role: 'user', content: JSON.stringify(data) }
+    ]
   })
   if (!response.ok) throw new Error('DeepSeek 返回 HTTP ' + response.status + '，请检查配置或额度。')
   const { choices, usage } = await response.json()
@@ -56,4 +50,27 @@ async function requestIds(prompt: string, data: object) {
   if (!Array.isArray(result?.ids)) throw new Error('AI 返回的结果格式不正确，请重试。')
   const ids = [...new Set<number>(result.ids)].filter(Number.isInteger)
   return { ids, usage }
+}
+
+function chat(key: string, options: object) {
+  return fetch(deepSeekOrigin + '/chat/completions', {
+    method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(30000),
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, thinking: { type: 'disabled' }, ...options })
+  })
+}
+
+export async function verifyKey(key: string) {
+  const response = await chat(key, {
+    messages: [{ role: 'user', content: 'Reply OK' }],
+    max_tokens: 4
+  })
+  switch (response.status) {
+    case 401: throw new Error('密钥无效，请检查是否粘贴完整。')
+    case 402: throw new Error('DeepSeek 账户余额不足，请充值后重试。')
+    case 429: throw new Error('请求过于频繁，请稍后再试。')
+  }
+  if (!response.ok) throw new Error('DeepSeek 暂时无法验证密钥（HTTP ' + response.status + '）。')
+  const { choices } = await response.json()
+  if (!choices?.[0]?.message?.content?.trim()) throw new Error('模型未返回内容，请稍后重试。')
 }

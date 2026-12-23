@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import { verifyKey } from './ai'
 import { Brand } from './ui'
 import { deepSeekOrigin, readDeepSeekKey } from './shared'
 import './options.css'
@@ -22,32 +23,59 @@ function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 const storage = chrome.storage.local
+const origins = [deepSeekOrigin + '/*']
+
 function Options() {
   const [key, setKey] = useState<string>()
+  const [draft, setDraft] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [verification, setVerification] = useState<{ ok: boolean; text: string }>()
   const [visible, setVisible] = useState(false)
   const [automatic, setAutomatic] = useState(false)
   const [message, setMessage] = useState('')
   useEffect(() => {
-    readDeepSeekKey().then(setKey)
+    readDeepSeekKey().then(saved => {
+      setKey(saved)
+      setDraft(saved ?? '')
+    })
     storage.get('automatic').then(data => setAutomatic(data.automatic === true))
   }, [])
+
+  async function verify() {
+    setChecking(true)
+    setVerification(undefined)
+    try {
+      if (!await chrome.permissions.request({ origins })) throw new Error('请允许知签访问 DeepSeek 后再验证。')
+      await verifyKey(draft.trim())
+      setVerification({ ok: true, text: '验证通过，密钥可用。' })
+    } catch (error) {
+      const text = error instanceof TypeError ? '无法连接 DeepSeek，请检查网络后重试。'
+        : error instanceof DOMException && error.name === 'TimeoutError' ? '验证超时，请稍后重试。'
+        : error instanceof Error ? error.message : String(error)
+      setVerification({ ok: false, text })
+    } finally {
+      setChecking(false)
+    }
+  }
 
   async function disable() {
     await storage.remove(['settings', 'automatic'])
     setAutomatic(false)
     setVisible(false)
     setKey(undefined)
+    setDraft('')
+    setVerification(undefined)
     setMessage('已停用 AI，本机密钥已清除。')
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const origins = [deepSeekOrigin + '/*']
+    if (checking) return
     if (!await chrome.permissions.request({ origins })) return setMessage('需要允许知签访问 DeepSeek，才能保存设置。')
-    const nextKey = String(form.get('key')).trim()
+    const nextKey = draft.trim()
     await storage.set({ settings: { endpoint: deepSeekOrigin, key: nextKey }, automatic })
     setVisible(false)
+    setDraft(nextKey)
     setKey(nextKey)
     setMessage('设置已保存。')
   }
@@ -61,7 +89,7 @@ function Options() {
         <h1>AI 设置</h1>
         <p>忘了网站名？描述一下它能做什么，知签帮你找回收藏。</p>
       </div>
-      <form key={key ? 'saved' : 'empty'} onSubmit={save} onChange={() => setMessage('')}>
+      <form onSubmit={save} onChange={() => setMessage('')}>
         <section>
           <div className="setting-row">
             <span className="symbol"><Icon name="key"/></span>
@@ -69,17 +97,26 @@ function Options() {
               <h2>连接 DeepSeek</h2>
               <p>保存密钥后，就可以使用 AI 搜索和分类推荐。</p>
             </div>
-            <span className={key ? 'state configured' : 'state'}>{key ? '已保存' : '未设置'}</span>
+            <span className={key ? 'state configured' : 'state'}>{draft.trim() !== (key ?? '') ? '未保存' : key ? '已保存' : '未设置'}</span>
           </div>
           <label htmlFor="api-key">DeepSeek 密钥</label>
-          <div className="secret">
-            <input id="api-key" name="key" required pattern=".*\S.*" type={visible ? 'text' : 'password'}
-              placeholder="粘贴你的 DeepSeek 密钥" autoComplete="off" spellCheck={false} defaultValue={key}/>
-            <button type="button" aria-label={visible ? '隐藏密钥' : '显示密钥'} onClick={() => setVisible(!visible)}>
-              <Icon name={visible ? 'hidden' : 'eye'}/>
+          <div className="key-row">
+            <div className="secret">
+              <input id="api-key" name="key" required pattern=".*\S.*" type={visible ? 'text' : 'password'}
+                placeholder="粘贴你的 DeepSeek 密钥" autoComplete="off" spellCheck={false} readOnly={checking}
+                value={draft} onChange={event => { setDraft(event.target.value); setVerification(undefined) }}/>
+              <button type="button" aria-label={visible ? '隐藏密钥' : '显示密钥'} onClick={() => setVisible(!visible)}>
+                <Icon name={visible ? 'hidden' : 'eye'}/>
+              </button>
+            </div>
+            <button type="button" className="verify" disabled={checking || !draft.trim()} onClick={verify}>
+              {checking ? '验证中…' : '验证密钥'}
             </button>
           </div>
-          <p className="hint">密钥只保存在这台设备的浏览器里，仅用于连接 DeepSeek。保存时不会验证密钥是否可用。</p>
+          <div role="status">
+            {verification && <p className={verification.ok ? 'verified' : 'verify-error'}>{verification.text}</p>}
+          </div>
+          <p className="hint">密钥保存在本机。验证会向 DeepSeek 发送一条简短测试消息，可能产生少量费用，不会发送收藏或自动保存密钥。</p>
         </section>
         <section>
           <div className="setting-row">
@@ -103,9 +140,9 @@ function Options() {
           <p>发送网址时会自动去掉问号和井号后面的内容。每次使用 AI 搜索或分类推荐（含自动推荐），都会通过你的 DeepSeek 账号发起请求，DeepSeek 可能收取费用。</p>
         </details>
         <div className="actions">
-          {key && <button type="button" className="remove" onClick={disable}>停用 AI 并清除密钥</button>}
+          {key && <button type="button" className="remove" disabled={checking} onClick={disable}>停用 AI 并清除密钥</button>}
           <span role="status">{message}</span>
-          <button type="submit"><Icon name="check"/>保存设置</button>
+          <button type="submit" disabled={checking}><Icon name="check"/>保存设置</button>
         </div>
       </form>
     </main>
