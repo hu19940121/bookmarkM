@@ -37,19 +37,19 @@ function Options() {
     setAutomatic(false)
     setVisible(false)
     setKey(undefined)
-    setMessage('已停用 AI 并移除密钥。')
+    setMessage('已停用 AI，本机密钥已清除。')
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const origins = [deepSeekOrigin + '/*']
-    if (!await chrome.permissions.request({ origins })) return setMessage('请允许知签访问 DeepSeek 后再保存。')
+    if (!await chrome.permissions.request({ origins })) return setMessage('需要允许知签访问 DeepSeek，才能保存设置。')
     const nextKey = String(form.get('key')).trim()
     await storage.set({ settings: { endpoint: deepSeekOrigin, key: nextKey }, automatic })
     setVisible(false)
     setKey(nextKey)
-    setMessage('设置已保存')
+    setMessage('设置已保存。')
   }
 
   return <>
@@ -58,8 +58,8 @@ function Options() {
     </header>
     <main>
       <div className="intro">
-        <h1>AI 偏好设置</h1>
-        <p>描述网站的用途，就能从收藏里找回它。</p>
+        <h1>AI 设置</h1>
+        <p>忘了网站名？描述一下它能做什么，知签帮你找回收藏。</p>
       </div>
       <form key={key ? 'saved' : 'empty'} onSubmit={save} onChange={() => setMessage('')}>
         <section>
@@ -67,9 +67,9 @@ function Options() {
             <span className="symbol"><Icon name="key"/></span>
             <div>
               <h2>连接 DeepSeek</h2>
-              <p>知签使用 DeepSeek 帮你查找收藏、推荐分类。</p>
+              <p>保存密钥后，就可以使用 AI 搜索和分类推荐。</p>
             </div>
-            <span className={key ? 'state configured' : 'state'}>{key ? '已配置' : '未配置'}</span>
+            <span className={key ? 'state configured' : 'state'}>{key ? '已保存' : '未设置'}</span>
           </div>
           <label htmlFor="api-key">DeepSeek 密钥</label>
           <div className="secret">
@@ -79,31 +79,31 @@ function Options() {
               <Icon name={visible ? 'hidden' : 'eye'}/>
             </button>
           </div>
-          <p className="hint">密钥保存在这台设备上，仅用于连接 DeepSeek。</p>
+          <p className="hint">密钥只保存在这台设备的浏览器里，仅用于连接 DeepSeek。保存时不会验证密钥是否可用。</p>
         </section>
         <section>
           <div className="setting-row">
             <span className="symbol folder-icon"><Icon name="folder"/></span>
             <div>
               <h2><label htmlFor="automatic">自动推荐分类</label></h2>
-              <p id="auto-help">收藏新网页时，知签会从已有文件夹中推荐合适的分类。</p>
+              <p id="auto-help">收藏新网页时，知签会推荐合适的收藏夹。</p>
             </div>
             <input id="automatic" type="checkbox" role="switch" aria-describedby="auto-help"
               checked={automatic} onChange={event => setAutomatic(event.target.checked)}/>
           </div>
           <div className="notice-panel" aria-hidden={!automatic}>
-            <div><p className="notice">请允许 Chrome 发送通知。点开通知查看建议，确认后才会移动收藏。</p></div>
+            <div><p className="notice">需要允许 Chrome 发送通知，自动推荐才会生效。点击通知查看建议，只有你手动确认后才会移动收藏。</p></div>
           </div>
         </section>
         <details>
-          <summary><Icon name="shield"/>数据使用与费用<Icon name="chevron"/></summary>
-          <p><strong>普通搜索</strong>只在本机查找，不会发送你的收藏。</p>
-          <p><strong>AI 搜索</strong>会将搜索内容和全部网页收藏的标题、网址及文件夹路径发送给 DeepSeek。</p>
-          <p><strong>分类推荐</strong>只向 DeepSeek 发送当前网页的标题、网址和已有文件夹路径。</p>
-          <p>发送网址时会去掉问号和井号及其后面的内容。使用 AI 搜索或分类推荐（包括自动推荐）时，DeepSeek 可能收取费用。</p>
+          <summary><Icon name="shield"/>数据与费用说明<Icon name="chevron"/></summary>
+          <p><strong>普通搜索</strong>只在本机查找，不会联网，也不会发送你的收藏。</p>
+          <p><strong>AI 搜索</strong>会把搜索内容，以及全部网页收藏的标题、网址和文件夹路径发送给 DeepSeek。</p>
+          <p><strong>分类推荐</strong>只向 DeepSeek 发送待分类网页的标题、网址和已有文件夹路径，不发送其他收藏。</p>
+          <p>发送网址时会自动去掉问号和井号后面的内容。每次使用 AI 搜索或分类推荐（含自动推荐），都会通过你的 DeepSeek 账号发起请求，DeepSeek 可能收取费用。</p>
         </details>
         <div className="actions">
-          {key && <button type="button" className="remove" onClick={disable}>停用 AI 并移除密钥</button>}
+          {key && <button type="button" className="remove" onClick={disable}>停用 AI 并清除密钥</button>}
           <span role="status">{message}</span>
           <button type="submit"><Icon name="check"/>保存设置</button>
         </div>
