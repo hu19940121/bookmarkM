@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "BookmarkM · 知签",
+  "description": "使用关键词或 AI 搜索你的 Chrome 收藏。",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["bookmarks", "storage"],
+  "optional_host_permissions": ["https://*/*"],
+  "action": { "default_popup": "popup.html", "default_title": "搜索收藏" },
+  "options_page": "options.html"
+}

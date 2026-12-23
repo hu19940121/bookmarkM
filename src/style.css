@@ -1,0 +1,38 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #192e29; font: 14px/1.55 system-ui, sans-serif }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; border-radius: 9px; padding: 9px 16px; background: #146956; color: white; font-weight: 600 }
+button:hover { background: #0e5344 }
+button:disabled { opacity: .5; cursor: default }
+header, footer, .brand, .search { display: flex; align-items: center; gap: 9px }
+header, footer { justify-content: space-between }
+.brand { font-size: 18px; letter-spacing: 1px; color: #153f34 }
+.link { padding: 4px 7px; font-size: 13px; color: #146956; background: transparent }
+.link:hover, .letter { background: #e9f5ee; color: #146956 }
+.popup { width: 430px; padding: 16px 16px 0 }
+.search, label input { border: 1px solid #d5dfdb; border-radius: 10px; padding: 10px 12px; width: 100% }
+.search { margin: 16px 0; color: #146956 }
+.search button { padding: 6px 10px; white-space: nowrap }
+.search input { min-width: 0; flex: 1; outline: none; border: none; color: #192e29; font-size: 15px }
+.search:focus-within, label input:focus { outline: none; border-color: #348270; box-shadow: 0 0 0 3px #eaf5ef }
+.caption, footer, small, p, .options header, section > span { color: #667872 }
+.caption, footer, small { font-size: 12px }
+.popup main { max-height: 350px; overflow: auto; margin: 5px -8px 0 }
+.popup p, .more { text-align: center; display: block; margin: 26px auto }
+a { display: flex; gap: 11px; padding: 12px 8px; border-radius: 10px; color: inherit; text-decoration: none }
+a:hover, a:focus-visible { background: #f4f8f6 }
+.letter { flex: none; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 10px; font-size: 16px; font-weight: 600 }
+.detail { min-width: 0 }
+b, small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+footer { border-top: 1px solid #e7eeea; padding: 9px 0 }
+.options { background: #f5f8f6 }
+.options main { width: min(600px, 94%); margin: 36px auto }
+h1 { margin: 34px 0 0; font-size: 28px }
+h2 { font-size: 17px; margin: 0 0 14px }
+p { margin: 6px 0 16px }
+section { margin: 20px 0; padding: 24px; background: white; border: 1px solid #dfe8e3; border-radius: 16px }
+label { display: block; margin: 15px 0 0; font-weight: 500 }
+label input { display: block; margin-top: 6px; font-weight: 400 }
+input { accent-color: #146956 }
+section p, section span { font-size: 13px; overflow-wrap: anywhere }
+[role=alert] { color: #af3b2a }
