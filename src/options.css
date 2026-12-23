@@ -43,7 +43,6 @@
   flex: none;
 }
 .folder-icon { background: #edf1ff; color: #5667b8 }
-.options code { font: 12px ui-monospace, monospace }
 .state {
   margin-left: auto;
   background: #f1f4f3;
@@ -80,7 +79,6 @@
   background: #becac6;
   margin: 0 0 0 auto;
   padding: 3px;
-  transition: background .18s;
 }
 #automatic::before {
   content: "";
@@ -90,7 +88,6 @@
   background: white;
   border-radius: 50%;
   box-shadow: 0 1px 4px #112e2830;
-  transition: transform .18s;
 }
 #automatic:checked { background: var(--green) }
 #automatic:checked::before { transform: translateX(18px) }
@@ -115,4 +112,33 @@
   .options .notice { margin-left: 0 }
   .actions [role=status]:not(:empty) { order: 1; width: 100% }
   .actions [type=submit] { margin-left: auto }
+}
+
+.notice-panel { display: grid; grid-template-rows: 1fr }
+.notice-panel > div { overflow: hidden }
+.notice-panel[aria-hidden=true] { grid-template-rows: 0fr; opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .options main { --ease: cubic-bezier(.22, 1, .36, 1) }
+  .options button, .secret input, #automatic, .options summary {
+    transition: background-color .18s, color .18s, border-color .18s, box-shadow .2s, transform .2s var(--ease);
+  }
+  .options summary:hover { color: var(--green) }
+  .actions [type=submit]:hover { transform: translateY(-1px); box-shadow: 0 4px 10px #103f3026 }
+  .options button:active, .actions [type=submit]:active { transform: scale(.97) }
+  #automatic::before { transition: transform .28s cubic-bezier(.34, 1.4, .64, 1) }
+  .notice-panel { transition: grid-template-rows .3s var(--ease), opacity .2s }
+  .options summary svg:last-child { transition: transform .3s var(--ease) }
+  .options details { interpolate-size: allow-keywords }
+  .options details::details-content {
+    overflow: hidden;
+    height: 0;
+    opacity: 0;
+    transition: height .3s var(--ease), opacity .2s, content-visibility .3s allow-discrete;
+  }
+  .options details[open]::details-content { height: auto; opacity: 1 }
+  .actions [role=status]:not(:empty) { animation: feedback .28s var(--ease) }
+  @keyframes feedback {
+    from { opacity: 0; transform: translateY(5px) }
+    to { opacity: 1; transform: translateY(0) }
+  }
 }

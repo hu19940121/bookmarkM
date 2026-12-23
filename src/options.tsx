@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Brand } from './ui'
-import { deepSeekOrigin, model, readDeepSeekKey } from './shared'
+import { deepSeekOrigin, readDeepSeekKey } from './shared'
 import './options.css'
 
 const paths = {
@@ -37,14 +37,14 @@ function Options() {
     setAutomatic(false)
     setVisible(false)
     setKey(undefined)
-    setMessage('已移除 AI 配置。')
+    setMessage('已停用 AI 并移除密钥。')
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const origins = [deepSeekOrigin + '/*']
-    if (!await chrome.permissions.request({ origins })) return setMessage('没有获得访问权限，配置未保存。')
+    if (!await chrome.permissions.request({ origins })) return setMessage('请允许知签访问 DeepSeek 后再保存。')
     const nextKey = String(form.get('key')).trim()
     await storage.set({ settings: { endpoint: deepSeekOrigin, key: nextKey }, automatic })
     setVisible(false)
@@ -59,48 +59,51 @@ function Options() {
     <main>
       <div className="intro">
         <h1>AI 偏好设置</h1>
-        <p>管理知签的 AI 搜索与收藏分类。普通搜索始终在本机完成。</p>
+        <p>描述网站的用途，就能从收藏里找回它。</p>
       </div>
       <form key={key ? 'saved' : 'empty'} onSubmit={save} onChange={() => setMessage('')}>
         <section>
           <div className="setting-row">
             <span className="symbol"><Icon name="key"/></span>
             <div>
-              <h2>DeepSeek 官方 API</h2>
-              <p><code>{model}</code> · 非思考模式 · 自动前缀缓存</p>
+              <h2>连接 DeepSeek</h2>
+              <p>知签使用 DeepSeek 帮你查找收藏、推荐分类。</p>
             </div>
             <span className={key ? 'state configured' : 'state'}>{key ? '已配置' : '未配置'}</span>
           </div>
-          <label htmlFor="api-key">API Key</label>
+          <label htmlFor="api-key">DeepSeek 密钥</label>
           <div className="secret">
             <input id="api-key" name="key" required pattern=".*\S.*" type={visible ? 'text' : 'password'}
-              placeholder="输入 DeepSeek API Key" autoComplete="off" spellCheck={false} defaultValue={key}/>
+              placeholder="粘贴你的 DeepSeek 密钥" autoComplete="off" spellCheck={false} defaultValue={key}/>
             <button type="button" aria-label={visible ? '隐藏密钥' : '显示密钥'} onClick={() => setVisible(!visible)}>
               <Icon name={visible ? 'hidden' : 'eye'}/>
             </button>
           </div>
-          <p className="hint">密钥保存在本机，仅用于请求 DeepSeek 官方接口。</p>
+          <p className="hint">密钥保存在这台设备上，仅用于连接 DeepSeek。</p>
         </section>
         <section>
           <div className="setting-row">
             <span className="symbol folder-icon"><Icon name="folder"/></span>
             <div>
               <h2><label htmlFor="automatic">自动推荐分类</label></h2>
-              <p id="auto-help">新增收藏时，自动调用 DeepSeek 推荐已有文件夹。</p>
+              <p id="auto-help">收藏新网页时，知签会从已有文件夹中推荐合适的分类。</p>
             </div>
             <input id="automatic" type="checkbox" role="switch" aria-describedby="auto-help"
               checked={automatic} onChange={event => setAutomatic(event.target.checked)}/>
           </div>
-          {automatic && <p className="notice">请允许 Chrome 发送系统通知。点击通知查看建议，确认后才会移动收藏。</p>}
+          <div className="notice-panel" aria-hidden={!automatic}>
+            <div><p className="notice">请允许 Chrome 发送通知。点开通知查看建议，确认后才会移动收藏。</p></div>
+          </div>
         </section>
         <details>
           <summary><Icon name="shield"/>数据使用与费用<Icon name="chevron"/></summary>
-          <p><strong>AI 搜索</strong>发送搜索内容，以及全部网页收藏的标题、网址和文件夹路径。</p>
-          <p><strong>分类推荐</strong>仅发送待分类网页的标题、网址和已有文件夹路径。</p>
-          <p>发送前会移除网址的查询参数和片段。手动和自动调用均可能产生 DeepSeek API 费用。</p>
+          <p><strong>普通搜索</strong>只在本机查找，不会发送你的收藏。</p>
+          <p><strong>AI 搜索</strong>会将搜索内容和全部网页收藏的标题、网址及文件夹路径发送给 DeepSeek。</p>
+          <p><strong>分类推荐</strong>只向 DeepSeek 发送当前网页的标题、网址和已有文件夹路径。</p>
+          <p>发送网址时会去掉问号和井号及其后面的内容。使用 AI 搜索或分类推荐（包括自动推荐）时，DeepSeek 可能收取费用。</p>
         </details>
         <div className="actions">
-          {key && <button type="button" className="remove" onClick={disable}>停用 AI 并移除配置</button>}
+          {key && <button type="button" className="remove" onClick={disable}>停用 AI 并移除密钥</button>}
           <span role="status">{message}</span>
           <button type="submit"><Icon name="check"/>保存设置</button>
         </div>
